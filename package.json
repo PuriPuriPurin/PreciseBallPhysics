@@ -1,0 +1,18 @@
+{
+  "name": "com.prprpurin.ballsim",
+  "displayName": "BallSim",
+  "version": "0.3.0",
+  "unity": "2022.3",
+  "description": "UdonSharp で動く小さな玉の自前物理（反発・摩擦・転がり・スリープ・記録と遅延再生による同期）。",
+  "author": {
+    "name": "prprpurin",
+    "url": "https://github.com/PuriPuriPurin"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/PuriPuriPurin/BallSim#readme",
+  "changelogUrl": "https://github.com/PuriPuriPurin/BallSim/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/PuriPuriPurin/BallSim/blob/main/LICENSE",
+  "vpmDependencies": {
+    "com.vrchat.worlds": ">=3.10.0"
+  }
+}

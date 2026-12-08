@@ -1,0 +1,74 @@
+# Build Release
+# Run manually from the Actions tab. Reads the version from package.json,
+# builds <name>-<version>.zip and .unitypackage, tags <version> and creates a GitHub Release
+# with the zip, the unitypackage and package.json (the VPM listing reads these assets).
+name: Build Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  packageName: com.prprpurin.ballsim
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Get Version
+        id: version
+        run: echo "version=$(jq -r .version src/package.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Set Environment
+        run: |
+          echo "version=${{ steps.version.outputs.version }}" >> "$GITHUB_ENV"
+          echo "zipFile=${{ env.packageName }}-${{ steps.version.outputs.version }}.zip" >> "$GITHUB_ENV"
+          echo "unityPackage=${{ env.packageName }}-${{ steps.version.outputs.version }}.unitypackage" >> "$GITHUB_ENV"
+          echo "packagePath=Packages/${{ env.packageName }}" >> "$GITHUB_ENV"
+
+      - name: Check Tag Does Not Exist
+        working-directory: src
+        run: |
+          git fetch --tags
+          if git rev-parse -q --verify "refs/tags/${{ env.version }}" >/dev/null; then
+            echo "Tag ${{ env.version }} already exists. Bump the version in package.json." >&2
+            exit 1
+          fi
+
+      # The repository root is the package itself. Stage it under Packages/<name>/
+      # so the unitypackage installs to the right path.
+      - name: Stage Package
+        run: |
+          mkdir -p "${{ env.packagePath }}"
+          rsync -a --exclude '.git' --exclude '.github' --exclude '.gitignore' src/ "${{ env.packagePath }}/"
+
+      - name: Create Package Zip
+        working-directory: ${{ env.packagePath }}
+        run: zip -r "${{ github.workspace }}/${{ env.zipFile }}" .
+
+      - name: Track Package Meta Files
+        run: find "${{ env.packagePath }}/" -name \*.meta >> metaList
+
+      - name: Create UnityPackage
+        uses: pCYSl5EDgo/create-unitypackage@v1.2.3
+        with:
+          package-path: ${{ env.unityPackage }}
+          include-files: metaList
+
+      - name: Make Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.version }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ env.version }}
+          files: |
+            ${{ env.zipFile }}
+            ${{ env.unityPackage }}
+            ${{ env.packagePath }}/package.json
