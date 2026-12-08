@@ -2,9 +2,9 @@ using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon.Common;
-using Logger = prprpurin.BallSim.Logger;
+using Logger = prprpurin.PreciseBallPhysics.Logger;
 
-namespace prprpurin.BallSim
+namespace prprpurin.PreciseBallPhysics
 {
     /// <summary>
     /// 小さな玉の自前物理。玉の GameObject に付ける（Rigidbody の代わり）。
@@ -15,7 +15,7 @@ namespace prprpurin.BallSim
     /// <remarks>
     /// 使い方は Rigidbody に寄せてある：velocity / angularVelocity / AddForce。出し入れは Spawn / Despawn
     /// （同期しない玉は SetActive でもよい）。入賞口などは Unity 標準のトリガー（OnTriggerEnter）で受ける。
-    /// 動く物には BallSimMovingPart を付ける（当たった点の速さで跳ね返る）。
+    /// 動く物には PreciseMovingPart を付ける（当たった点の速さで跳ね返る）。
     /// 面に支えられて止まった玉（遅い状態が 1 秒続いた）はスリープし、計算を休む。ほかの玉に当てられた、動く部品が食い込んだ、
     /// 支えの面がなくなった・動いた、velocity・AddForce・置き直しのときに起きる。sleepMaterial を入れると、スリープ中の見た目を替えられる。
     ///
@@ -26,7 +26,7 @@ namespace prprpurin.BallSim
     /// </remarks>
     [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
     [DefaultExecutionOrder(100)]
-    public class BallSimBall : UdonSharpBehaviour
+    public class PreciseBall : UdonSharpBehaviour
     {
         #region Constants
 
@@ -91,7 +91,7 @@ namespace prprpurin.BallSim
         [Header("動く部品と刻みを合わせる")]
         [Tooltip("ここに入れた部品のうち、部品側の「玉の計算の刻みに合わせる」がオンで、近くにあって動いているものを、" +
                  "1 コマの中で少しずつ動かして当たりを調べる。空なら今までどおり")]
-        [SerializeField] private BallSimMovingPart[] substepParts;
+        [SerializeField] private PreciseMovingPart[] substepParts;
 
         [Header("スリープ（止まった玉は計算を休む）")]
         [Tooltip("止まって計算を休んでいる間（スリープ）だけ、玉の材質をこれに替える（確認用）。空なら替えない。" +
@@ -120,7 +120,7 @@ namespace prprpurin.BallSim
 
         [Header("開発用（疑似リモート）")]
         [Tooltip("ここに入れた玉が送ったデータだけを、疑似的な遅れを付けて受け取り、受け取る側として再生する（エディタでの確認用）")]
-        [SerializeField] private BallSimBall debugMirrorOf;
+        [SerializeField] private PreciseBall debugMirrorOf;
         [Tooltip("疑似的な遅れ（秒）")]
         [SerializeField] private float debugLatency = 0.15f;
 
@@ -162,7 +162,7 @@ namespace prprpurin.BallSim
         private float _h;
         private float _restTh;
         private Collider[] _overlaps;
-        private BallSimMovingPart[] _activeParts;
+        private PreciseMovingPart[] _activeParts;
         private int _activeCount;
 
         // 計算の状態（ワールド、m・m/s・rad/s）
@@ -190,7 +190,7 @@ namespace prprpurin.BallSim
 
         // 動く部品の当たり（直前に調べたコライダーを覚えておく）
         private Collider _partCol;
-        private BallSimMovingPart _partOf;
+        private PreciseMovingPart _partOf;
 
         // 記録（オーナーは自分の記録、受け取る側は受け取った記録）
         private float[] _bT;
@@ -342,7 +342,7 @@ namespace prprpurin.BallSim
             EnsureReady();
             if (!CanControl())
             {
-                Logger.Warning(name + "：オーナーでないので Spawn できません。先に Networking.SetOwner でオーナーになってください", "BallSimBall");
+                Logger.Warning(name + "：オーナーでないので Spawn できません。先に Networking.SetOwner でオーナーになってください", "PreciseBall");
                 return;
             }
             _pos = transform.position;
@@ -556,18 +556,18 @@ namespace prprpurin.BallSim
             for (int i = 0; i < _renderers.Length; i++) if (_renderers[i] != null) _origMats[i] = _renderers[i].sharedMaterial;
             if (_col == null)
             {
-                Logger.Error(name + "：SphereCollider がありません", "BallSimBall");
+                Logger.Error(name + "：SphereCollider がありません", "PreciseBall");
                 _r = 0.005f;
             }
             else
             {
-                if (!_col.isTrigger) Logger.Warning(name + "：SphereCollider の Is Trigger をオンにしてください", "BallSimBall");
-                if (_col.center.sqrMagnitude > 1e-12f) Logger.Warning(name + "：SphereCollider の Center は 0 にしてください", "BallSimBall");
+                if (!_col.isTrigger) Logger.Warning(name + "：SphereCollider の Is Trigger をオンにしてください", "PreciseBall");
+                if (_col.center.sqrMagnitude > 1e-12f) Logger.Warning(name + "：SphereCollider の Center は 0 にしてください", "PreciseBall");
                 Vector3 s = transform.lossyScale;
                 float sc = Mathf.Max(Mathf.Abs(s.x), Mathf.Max(Mathf.Abs(s.y), Mathf.Abs(s.z)));
                 _r = _col.radius * sc;
             }
-            if (_rb != null && !_rb.isKinematic) Logger.Warning(name + "：Rigidbody の Is Kinematic をオンにしてください", "BallSimBall");
+            if (_rb != null && !_rb.isKinematic) Logger.Warning(name + "：Rigidbody の Is Kinematic をオンにしてください", "PreciseBall");
             _rc = _r - SKIN;
             ApplySubstepHz();
             _mask = collisionMask.value;
@@ -685,10 +685,10 @@ namespace prprpurin.BallSim
                 _activeCount = 0;
                 if (substepParts != null && substepParts.Length > 0)
                 {
-                    if (_activeParts == null || _activeParts.Length < substepParts.Length) _activeParts = new BallSimMovingPart[substepParts.Length];
+                    if (_activeParts == null || _activeParts.Length < substepParts.Length) _activeParts = new PreciseMovingPart[substepParts.Length];
                     for (int i = 0; i < substepParts.Length; i++)
                     {
-                        BallSimMovingPart sp = substepParts[i];
+                        PreciseMovingPart sp = substepParts[i];
                         if (sp != null && sp._SubstepActive(_pos)) _activeParts[_activeCount++] = sp;
                     }
                 }
@@ -778,7 +778,7 @@ namespace prprpurin.BallSim
             if (Physics.CheckSphere(_pos, _rc, _mask, QueryTriggerInteraction.Ignore)) return true;
             RaycastHit hit;
             if (!Physics.SphereCast(_pos, _rc, -_supN, out hit, 3f * SKIN, _mask, QueryTriggerInteraction.Ignore)) return true;
-            BallSimMovingPart part = PartOf(hit.collider);
+            PreciseMovingPart part = PartOf(hit.collider);
             if (part != null && part.GetPointVelocity(hit.point).sqrMagnitude > SETTLE_SPEED * SETTLE_SPEED) return true;
             return false;
         }
@@ -796,14 +796,14 @@ namespace prprpurin.BallSim
         }
 
         /// <summary>当たったコライダーが動く部品なら、その部品（違えば null）。</summary>
-        private BallSimMovingPart PartOf(Collider c)
+        private PreciseMovingPart PartOf(Collider c)
         {
             if (c == _partCol) return _partOf;
             _partCol = c;
             _partOf = null;
             Rigidbody rb = c.attachedRigidbody;
-            if (rb != null) _partOf = rb.GetComponent<BallSimMovingPart>();
-            if (_partOf == null) _partOf = c.GetComponentInParent<BallSimMovingPart>();
+            if (rb != null) _partOf = rb.GetComponent<PreciseMovingPart>();
+            if (_partOf == null) _partOf = c.GetComponentInParent<PreciseMovingPart>();
             return _partOf;
         }
 
@@ -844,7 +844,7 @@ namespace prprpurin.BallSim
                 {
                     // 部品が動いて押してきた場合は、部品の表面速度に合わせる
                     Vector3 vs = Vector3.zero;
-                    BallSimMovingPart part = PartOf(col);
+                    PreciseMovingPart part = PartOf(col);
                     if (part != null) vs = part.GetPointVelocity(p - pd * r);
                     // 相手が凹メッシュだと、押し戻す距離として常に玉の半径が返ってくる（向きは正確）。
                     // 距離はレイで測り直す。レイが外れたとき（辺や角）は、返ってきた距離を小さく抑えて使う
@@ -999,7 +999,7 @@ namespace prprpurin.BallSim
                     // 動く部品に当たったときは、部品の表面から見た速度で応答を計算する
                     Collider hc = hit.collider;
                     Vector3 surfV = Vector3.zero;
-                    BallSimMovingPart part = PartOf(hc);
+                    PreciseMovingPart part = PartOf(hc);
                     if (part != null)
                     {
                         surfV = part.GetPointVelocity(hit.point);
@@ -1120,7 +1120,7 @@ namespace prprpurin.BallSim
             {
                 Collider c = _overlaps[k];
                 if (c == _col) continue;
-                BallSimBall other = c.GetComponent<BallSimBall>();
+                PreciseBall other = c.GetComponent<PreciseBall>();
                 if (other == null || other == this) continue;
                 if (!other._IsSimulatingHere()) continue;
                 // 番号の小さい方の玉がその組を解く。ただし相手がスリープ中なら、相手は計算しないのでこちらが解く
@@ -1331,7 +1331,7 @@ namespace prprpurin.BallSim
                 _lastWritten = _pos;
                 SetVisible(true);
             }
-            Logger.Debug(name + "：オーナーを引き継いで計算を続けます", "BallSimBall");
+            Logger.Debug(name + "：オーナーを引き継いで計算を続けます", "PreciseBall");
         }
 
         #endregion

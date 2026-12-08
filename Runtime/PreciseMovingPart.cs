@@ -3,11 +3,11 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon.Common;
 
-namespace prprpurin.BallSim
+namespace prprpurin.PreciseBallPhysics
 {
     /// <summary>
     /// Animator やスクリプトで動かす物に付ける（子のコライダーも含めて 1 つの部品として扱う）。
-    /// 毎フレーム、位置と向きの変化から速度・回転の速さを測る。BallSimBall は、当たった点の部品の表面の速さで跳ね返る。
+    /// 毎フレーム、位置と向きの変化から速度・回転の速さを測る。PreciseBall は、当たった点の部品の表面の速さで跳ね返る。
     /// Unity の作法どおり Rigidbody（Is Kinematic オン）も付けておくと、当たったコライダーからすぐ見つけられる（なくても親をたどって探す）。
     /// </summary>
     /// <remarks>
@@ -18,7 +18,7 @@ namespace prprpurin.BallSim
     /// </remarks>
     [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
     [DefaultExecutionOrder(50)]
-    public class BallSimMovingPart : UdonSharpBehaviour
+    public class PreciseMovingPart : UdonSharpBehaviour
     {
         #region Constants
 
@@ -71,7 +71,7 @@ namespace prprpurin.BallSim
 
         [Header("開発用（疑似リモート）")]
         [Tooltip("ここに入れた部品が送ったデータだけを、疑似的な遅れを付けて受け取り、受け取る側として再生する（エディタでの確認用）")]
-        [SerializeField] private BallSimMovingPart debugMirrorOf;
+        [SerializeField] private PreciseMovingPart debugMirrorOf;
         [SerializeField] private float debugLatency = 0.15f;
 
         #endregion
@@ -219,7 +219,7 @@ namespace prprpurin.BallSim
         public bool GetSubstepMotion() { return substepMotion; }
 
         /// <summary>
-        /// BallSimBall が呼ぶ：この玉の計算で、部品を刻みごとに動かすか。切り替えがオンで、玉が近くにいて、このコマに部品が動いたときだけ。
+        /// PreciseBall が呼ぶ：この玉の計算で、部品を刻みごとに動かすか。切り替えがオンで、玉が近くにいて、このコマに部品が動いたときだけ。
         /// </summary>
         public bool _SubstepActive(Vector3 ballPos)
         {
@@ -228,13 +228,13 @@ namespace prprpurin.BallSim
             return (_fromPos - _prevPos).sqrMagnitude > 1e-12f || Quaternion.Angle(_fromRot, _prevRot) > 0.0005f;
         }
 
-        /// <summary>BallSimBall が呼ぶ：このコマの動きの途中（u = 0 が前のコマの姿勢、1 が今の姿勢）へ部品を置く。</summary>
+        /// <summary>PreciseBall が呼ぶ：このコマの動きの途中（u = 0 が前のコマの姿勢、1 が今の姿勢）へ部品を置く。</summary>
         public void _SetSubstepPose(float u)
         {
             transform.SetPositionAndRotation(Vector3.Lerp(_fromPos, _prevPos, u), Quaternion.Slerp(_fromRot, _prevRot, u));
         }
 
-        /// <summary>BallSimBall が呼ぶ：部品を今のコマの姿勢へ戻す。</summary>
+        /// <summary>PreciseBall が呼ぶ：部品を今のコマの姿勢へ戻す。</summary>
         public void _RestorePose()
         {
             transform.SetPositionAndRotation(_prevPos, _prevRot);
@@ -269,7 +269,7 @@ namespace prprpurin.BallSim
             if (_ready) return;
             _ready = true;
             _anim = animator != null ? animator : GetComponent<Animator>();
-            if (timeDriven && _anim == null) Logger.Warning(name + "：時刻で動かす部品ですが Animator がありません", "BallSimMovingPart");
+            if (timeDriven && _anim == null) Logger.Warning(name + "：時刻で動かす部品ですが Animator がありません", "PreciseMovingPart");
             _baseLocalPos = transform.localPosition;
             _lastLocalPos = transform.localPosition;
             _lastLocalRot = transform.localRotation;

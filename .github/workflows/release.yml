@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  packageName: com.prprpurin.ballsim
+  packageName: com.prprpurin.preciseballphysics
 
 jobs:
   build:

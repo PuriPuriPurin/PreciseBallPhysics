@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c333ccfdd0cbdbc4ca30cef2dd6e6b9b, type: 3}
-  m_Name: BallSimBall
+  m_Name: PreciseBall
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: 320ddee96ca47644b9543a9714718b23, type: 2}
+  serializedUdonProgramAsset: {fileID: 11400000, guid: 954b306acafc76740b45f64ca6d00ae0, type: 2}
   udonAssembly: 
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: a29e7f9dd1c64e64da72131df090ab11, type: 3}
@@ -20,7 +20,7 @@ MonoBehaviour:
   compiledVersion: 2
   behaviourSyncMode: 4
   hasInteractEvent: 0
-  scriptID: 2172095616550307475
+  scriptID: -5909851745803910625
   serializationData:
     SerializedFormat: 2
     SerializedBytes: 
@@ -667,7 +667,7 @@ MonoBehaviour:
       Data: 41|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
-      Data: prprpurin.BallSim.BallSimMovingPart[], prprpurin.BallSim
+      Data: prprpurin.PreciseBallPhysics.PreciseMovingPart[], prprpurin.PreciseBallPhysics
     - Name: 
       Entry: 8
       Data: 
@@ -1355,7 +1355,7 @@ MonoBehaviour:
       Data: 88|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
-      Data: prprpurin.BallSim.BallSimBall, prprpurin.BallSim
+      Data: prprpurin.PreciseBallPhysics.PreciseBall, prprpurin.PreciseBallPhysics
     - Name: 
       Entry: 8
       Data: 
@@ -4092,7 +4092,7 @@ MonoBehaviour:
       Data: 222|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
-      Data: prprpurin.BallSim.BallSimMovingPart, prprpurin.BallSim
+      Data: prprpurin.PreciseBallPhysics.PreciseMovingPart, prprpurin.PreciseBallPhysics
     - Name: 
       Entry: 8
       Data: 

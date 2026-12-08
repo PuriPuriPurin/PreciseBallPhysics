@@ -1,17 +1,17 @@
 {
-  "name": "com.prprpurin.ballsim",
-  "displayName": "BallSim",
-  "version": "0.3.0",
+  "name": "com.prprpurin.preciseballphysics",
+  "displayName": "Precise Ball Physics",
+  "version": "0.4.0",
   "unity": "2022.3",
-  "description": "UdonSharp で動く小さな玉の自前物理（反発・摩擦・転がり・スリープ・記録と遅延再生による同期）。",
+  "description": "UdonSharp で動く玉の精密な自前物理。細かい刻みで反発・摩擦・転がりを厳密に計算し、記録と遅延再生で同期する（旧名 BallSim）。",
   "author": {
     "name": "prprpurin",
     "url": "https://github.com/PuriPuriPurin"
   },
   "license": "MIT",
-  "documentationUrl": "https://github.com/PuriPuriPurin/BallSim#readme",
-  "changelogUrl": "https://github.com/PuriPuriPurin/BallSim/blob/main/CHANGELOG.md",
-  "licensesUrl": "https://github.com/PuriPuriPurin/BallSim/blob/main/LICENSE",
+  "documentationUrl": "https://github.com/PuriPuriPurin/PreciseBallPhysics#readme",
+  "changelogUrl": "https://github.com/PuriPuriPurin/PreciseBallPhysics/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/PuriPuriPurin/PreciseBallPhysics/blob/main/LICENSE",
   "vpmDependencies": {
     "com.vrchat.worlds": ">=3.10.0"
   }
