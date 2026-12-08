@@ -20,7 +20,7 @@ MonoBehaviour:
   compiledVersion: 2
   behaviourSyncMode: 4
   hasInteractEvent: 0
-  scriptID: -6404327445027136923
+  scriptID: 2172095616550307475
   serializationData:
     SerializedFormat: 2
     SerializedBytes: 
@@ -667,7 +667,7 @@ MonoBehaviour:
       Data: 41|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
-      Data: Assets.prprpurin.BallSim.Script.Core.BallSimMovingPart[], prprpurin.BallSim
+      Data: prprpurin.BallSim.BallSimMovingPart[], prprpurin.BallSim
     - Name: 
       Entry: 8
       Data: 
@@ -1355,7 +1355,7 @@ MonoBehaviour:
       Data: 88|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
-      Data: Assets.prprpurin.BallSim.Script.Core.BallSimBall, prprpurin.BallSim
+      Data: prprpurin.BallSim.BallSimBall, prprpurin.BallSim
     - Name: 
       Entry: 8
       Data: 
@@ -4092,7 +4092,7 @@ MonoBehaviour:
       Data: 222|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
-      Data: Assets.prprpurin.BallSim.Script.Core.BallSimMovingPart, prprpurin.BallSim
+      Data: prprpurin.BallSim.BallSimMovingPart, prprpurin.BallSim
     - Name: 
       Entry: 8
       Data: 
